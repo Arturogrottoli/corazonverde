@@ -140,8 +140,11 @@ export default function Home() {
     }, 7000)
     return () => clearInterval(interval)
   }, [totalPages])
-  const whatsappNumber = "2396618566"
-  const whatsappLink = `https://wa.me/${whatsappNumber}`
+  // Formato internacional sin "+": 54 (Argentina) + 9 (celular) + característica + número.
+  // Sin el 54, wa.me toma "239" como código de país y abre un chat con otro número.
+  const whatsappNumber = "5492396618566"
+  const whatsappMessage = "¡Hola! Quiero hacer un pedido de pollos."
+  const whatsappLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`
 
   useEffect(() => {
     const interval = setInterval(() => {
