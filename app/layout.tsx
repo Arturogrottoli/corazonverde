@@ -19,7 +19,6 @@ const lato = Lato({
 export const metadata: Metadata = {
   title: "Corazón Verde - Crianza Natural de Pollos",
   description: "Crianza natural, sabor real. Pollos de calidad premium de producción artesanal y sustentable.",
-  generator: "v0.app",
   icons: {
     icon: "https://i.ibb.co/0RwMVv7Z/granja-corazon-verde-removebg-preview.png",
     apple: "https://i.ibb.co/0RwMVv7Z/granja-corazon-verde-removebg-preview.png",
