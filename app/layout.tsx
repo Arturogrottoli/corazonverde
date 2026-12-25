@@ -16,9 +16,28 @@ const lato = Lato({
   display: "swap",
 })
 
+const title = "Corazón Verde - Crianza Natural de Pollos"
+const description = "Crianza natural, sabor real. Pollos de calidad premium de producción artesanal y sustentable."
+
 export const metadata: Metadata = {
-  title: "Corazón Verde - Crianza Natural de Pollos",
-  description: "Crianza natural, sabor real. Pollos de calidad premium de producción artesanal y sustentable.",
+  metadataBase: new URL("https://corazonverde.vercel.app"),
+  title,
+  description,
+  openGraph: {
+    type: "website",
+    locale: "es_AR",
+    url: "/",
+    siteName: "Corazón Verde",
+    title,
+    description,
+    images: [{ url: "/og-image.jpg", width: 1280, height: 960, alt: "Pollos criados al aire libre en Corazón Verde" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/og-image.jpg"],
+  },
   icons: {
     icon: "https://i.ibb.co/0RwMVv7Z/granja-corazon-verde-removebg-preview.png",
     apple: "https://i.ibb.co/0RwMVv7Z/granja-corazon-verde-removebg-preview.png",

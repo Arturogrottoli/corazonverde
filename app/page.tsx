@@ -134,12 +134,37 @@ export default function Home() {
   const totalPages = Math.ceil(recipes.length / recipesPerPage)
   const visibleRecipes = recipes.slice(recipeIndex * recipesPerPage, recipeIndex * recipesPerPage + recipesPerPage)
 
+  const [recipesPaused, setRecipesPaused] = useState(false)
+
+  // Depende de recipeIndex para que el contador se reinicie al navegar a mano.
   useEffect(() => {
+    if (recipesPaused) return
     const interval = setInterval(() => {
       setRecipeIndex(i => (i + 1) % totalPages)
     }, 7000)
     return () => clearInterval(interval)
-  }, [totalPages])
+  }, [totalPages, recipesPaused, recipeIndex])
+
+  const showPrevImage = () => setLightboxIndex(i => ((i ?? 0) - 1 + galleryImages.length) % galleryImages.length)
+  const showNextImage = () => setLightboxIndex(i => ((i ?? 0) + 1) % galleryImages.length)
+
+  // Lightbox: Esc cierra, flechas navegan, y se bloquea el scroll de fondo.
+  const isLightboxOpen = lightboxIndex !== null
+  useEffect(() => {
+    if (!isLightboxOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxIndex(null)
+      else if (e.key === "ArrowLeft") showPrevImage()
+      else if (e.key === "ArrowRight") showNextImage()
+    }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    window.addEventListener("keydown", onKey)
+    return () => {
+      window.removeEventListener("keydown", onKey)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [isLightboxOpen])
   // Formato internacional sin "+": 54 (Argentina) + 9 (celular) + característica + número.
   // Sin el 54, wa.me toma "239" como código de país y abre un chat con otro número.
   const whatsappNumber = "5492396618566"
@@ -173,12 +198,14 @@ export default function Home() {
         <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
           <a href="#inicio" className="flex items-center gap-3 hover:opacity-80 transition">
             <img
-              src={LOGO_URL}
+              src="/logo-mark.png"
               alt="Corazón Verde Logo"
-              className="h-8 w-8 sm:h-10 sm:w-10 object-contain"
+              width={288}
+              height={192}
+              style={{ height: 48, width: "auto" }}
               fetchPriority="high"
             />
-            <h1 className="text-xl sm:text-2xl font-bold font-serif text-[#2d7a3d] hidden sm:block">Corazón Verde</h1>
+            <span className="text-xl sm:text-2xl font-bold font-serif text-[#2d7a3d] hidden sm:block">Corazón Verde</span>
           </a>
           <nav className="hidden sm:flex gap-6 md:gap-8 text-[#2d7a3d] font-medium text-sm md:text-base">
             {navLinks.map((link) => (
@@ -237,9 +264,9 @@ export default function Home() {
             />
             <div className="flex items-center gap-3" style={{ marginBottom: 12 }}>
               <Leaf className="text-white/80 w-7 h-7 sm:w-10 sm:h-10 flex-shrink-0" />
-              <h2 className="text-2xl sm:text-4xl lg:text-6xl font-bold font-serif text-white leading-tight">
+              <h1 className="text-2xl sm:text-4xl lg:text-6xl font-bold font-serif text-white leading-tight">
                 Corazón Verde
-              </h2>
+              </h1>
               <Leaf className="text-white/80 w-7 h-7 sm:w-10 sm:h-10 flex-shrink-0" />
             </div>
             <p className="text-lg sm:text-2xl text-white/90 font-semibold italic" style={{ marginBottom: 12 }}>
@@ -338,6 +365,7 @@ export default function Home() {
               <button
                 key={image.id}
                 onClick={() => setLightboxIndex(idx)}
+                aria-label={`Ampliar foto: ${image.title}`}
                 className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl shadow-md hover:shadow-xl transition-all duration-300 focus:outline-none cursor-pointer"
               >
                 <img src={image.src} alt={image.alt} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -353,22 +381,29 @@ export default function Home() {
             <div
               className="fixed inset-0 z-50 bg-black/92 flex items-center justify-center p-4"
               onClick={() => setLightboxIndex(null)}
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Foto: ${galleryImages[lightboxIndex].title}`}
             >
               <button
                 className="absolute top-4 right-4 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 rounded-full p-2 transition-colors z-10"
                 onClick={() => setLightboxIndex(null)}
+                aria-label="Cerrar"
+                autoFocus
               >
                 <X size={24} />
               </button>
               <button
                 className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 rounded-full p-3 transition-colors z-10"
-                onClick={e => { e.stopPropagation(); setLightboxIndex(i => ((i ?? 0) - 1 + galleryImages.length) % galleryImages.length) }}
+                onClick={e => { e.stopPropagation(); showPrevImage() }}
+                aria-label="Foto anterior"
               >
                 <ChevronRight size={24} className="rotate-180" />
               </button>
               <button
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 rounded-full p-3 transition-colors z-10"
-                onClick={e => { e.stopPropagation(); setLightboxIndex(i => ((i ?? 0) + 1) % galleryImages.length) }}
+                onClick={e => { e.stopPropagation(); showNextImage() }}
+                aria-label="Foto siguiente"
               >
                 <ChevronRight size={24} />
               </button>
@@ -395,6 +430,12 @@ export default function Home() {
               Descubrí cómo preparar nuestros pollos con estas deliciosas recetas recomendadas.
             </p>
           </div>
+          <div
+            onMouseEnter={() => setRecipesPaused(true)}
+            onMouseLeave={() => setRecipesPaused(false)}
+            onFocus={() => setRecipesPaused(true)}
+            onBlur={() => setRecipesPaused(false)}
+          >
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '2rem', width: '100%', maxWidth: '1200px', margin: '0 auto' }}>
             {visibleRecipes.map((recipe, i) => (
               <a
@@ -407,7 +448,7 @@ export default function Home() {
                 <div className="relative aspect-video overflow-hidden">
                   <img
                     src={recipe.image}
-                    alt="Receta de pollo"
+                    alt={`Miniatura del video: ${recipe.title}`}
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
@@ -432,6 +473,7 @@ export default function Home() {
               <button
                 onClick={() => setRecipeIndex(i => Math.max(0, i - 1))}
                 disabled={recipeIndex === 0}
+                aria-label="Recetas anteriores"
                 className="w-10 h-10 rounded-full border-2 border-[#2d7a3d] text-[#2d7a3d] flex items-center justify-center hover:bg-[#2d7a3d] hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 <ChevronRight size={18} className="rotate-180" />
@@ -440,12 +482,14 @@ export default function Home() {
               <button
                 onClick={() => setRecipeIndex(i => Math.min(totalPages - 1, i + 1))}
                 disabled={recipeIndex === totalPages - 1}
+                aria-label="Recetas siguientes"
                 className="w-10 h-10 rounded-full border-2 border-[#2d7a3d] text-[#2d7a3d] flex items-center justify-center hover:bg-[#2d7a3d] hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 <ChevronRight size={18} />
               </button>
             </div>
           )}
+          </div>
         </div>
       </section>
 
